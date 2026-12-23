@@ -9,7 +9,8 @@ get_characters(
   rownames_as_col = FALSE,
   otu_id = FALSE,
   otus_id = FALSE,
-  include_state_types = FALSE
+  include_state_types = FALSE,
+  preserveOrder = FALSE
 )
 }
 \arguments{
@@ -26,6 +27,10 @@ otus block id (for joining with otu metadata, etc)}
 
 \item{include_state_types}{logical, default FALSE. whether to also return a
 matrix of state types (with values standard, polymorphic, and uncertain)}
+
+\item{preserveOrder}{logical, default FALSE. whether to preserve the order of
+characters as they appear in the nexml object rather than sorting columns
+alphabetically by trait name}
 }
 \value{
 the character matrix as a data.frame, or if \code{include_state_types} is

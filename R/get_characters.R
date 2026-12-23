@@ -9,6 +9,9 @@
 #'  otus block id (for joining with otu metadata, etc)
 #' @param include_state_types logical, default FALSE. whether to also return a 
 #'  matrix of state types (with values standard, polymorphic, and uncertain)
+#' @param preserveOrder logical, default FALSE. whether to preserve the order of
+#'  characters as they appear in the nexml object rather than sorting columns
+#'  alphabetically by trait name
 #' @return the character matrix as a data.frame, or if `include_state_types` is
 #'  TRUE a list of two elements, `characters` as the character matrix, and
 #'  `state_types` as a matrix of state types. Both matrices will be in the same
@@ -52,7 +55,7 @@
 #' }
 get_characters <- function(nex, 
                            rownames_as_col=FALSE, otu_id=FALSE, otus_id=FALSE,
-                           include_state_types=FALSE) {
+                           include_state_types=FALSE, preserveOrder=FALSE) {
   
   drop = c("about","xsi.type","format")
   
@@ -116,6 +119,10 @@ get_characters <- function(nex,
     dplyr::rename(c("trait" = "label")) %>% 
     dplyr::left_join(otus, by = c("otu")) %>%
     dplyr::rename(c("taxa" = "label"))
+  if (preserveOrder) {
+    # Factor levels preserve char order during tidyr::spread while dropping unused chars
+    cells$trait <- factor(cells$trait, levels = unique(char$label))
+  }
   # character state matrix with symbols:
   cells %>%
     na_symbol_to_state() %>% 
