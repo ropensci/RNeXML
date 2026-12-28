@@ -132,19 +132,6 @@
     },
     {
       "@type": "SoftwareApplication",
-      "identifier": "rfigshare",
-      "name": "rfigshare",
-      "version": ">= 0.3.0",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=rfigshare"
-    },
-    {
-      "@type": "SoftwareApplication",
       "identifier": "knitcitations",
       "name": "knitcitations",
       "version": ">= 1.0.1",
