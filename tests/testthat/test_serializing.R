@@ -96,3 +96,20 @@ test_that("we can serialize NeXML with rootedge to a valid NeXML file", {
   unlink("test.xml")
 })
 
+
+test_that("writing metadata with an undeclared prefix gives a warning", {
+  nex <- add_meta(list(meta("foo:bar", "x"), meta(rel = "foo:page", href = "http://example.com")))
+  nex <- add_trees(ape::read.tree(text = "(a,b);"), nex)
+  nex <- add_meta(meta("baz:qux", "y"), nex, level = "trees")
+  f <- tempfile(fileext = ".xml")
+  expect_warning(nexml_write(nex, f), "namespace: foo, baz")
+  expect_true(file.exists(f))
+
+  nex <- add_namespaces(c(foo = "http://example.com/foo#", baz = "http://example.com/baz#"), nex)
+  expect_warning(nexml_write(nex, f), NA)
+  expect_warning(nexml_write(nexml_read(f), f), NA)
+
+  ## absolute URIs do not need a prefix
+  nex <- add_meta(meta("http://purl.org/dc/terms/title", "x"))
+  expect_warning(nexml_write(nex, f), NA)
+})

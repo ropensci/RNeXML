@@ -31,7 +31,8 @@ see \code{\link{add_trees}} for details.}
 \item{...}{additional arguments to add__basic_meta, such as the title.  See \code{\link{add_basic_meta}}.}
 }
 \value{
-Writes out a nexml file
+Writes out a nexml file. There is a warning if metadata uses a
+namespace prefix that is not defined, see \code{\link{add_namespaces}}.
 }
 \description{
 Write nexml files

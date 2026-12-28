@@ -9,7 +9,8 @@
 #' @param characters additional characters
 #' @param meta A meta element or list of meta elements, see \code{\link{add_meta}}
 #' @param ... additional arguments to add__basic_meta, such as the title.  See \code{\link{add_basic_meta}}.   
-#' @return Writes out a nexml file
+#' @return Writes out a nexml file. There is a warning if metadata uses a
+#' namespace prefix that is not defined, see \code{\link{add_namespaces}}.
 #' @import ape
 #' @import XML 
 #' @import methods
@@ -42,7 +43,22 @@ nexml_write <- function(x = nexml(),
   nexml <- do.call(add_basic_meta, argList)
   
   out <- as(nexml, "XMLInternalNode")
+  undeclared <- undeclared_prefixes(out, get_namespaces(nexml))
+  if (length(undeclared) > 0)
+    warning("metadata uses prefixes without a namespace: ",
+            paste(undeclared, collapse = ", "),
+            ". Use add_namespaces() to define them.", call. = FALSE)
   saveXML(out, file = file)
+}
+
+## Prefixes used in the `property` and `rel` attributes of meta elements that
+## are not among the given namespaces. Absolute URIs are not prefixed names.
+undeclared_prefixes <- function(node, namespaces) {
+  terms <- unlist(xpathApply(node, "//*[local-name() = 'meta']", function(m)
+    c(xmlGetAttr(m, "property"), xmlGetAttr(m, "rel"))))
+  terms <- grep("^(urn:|[^:]+://)", unique(terms), value = TRUE, invert = TRUE)
+  prefixes <- sub(":.*$", "", grep(":", terms, value = TRUE, fixed = TRUE))
+  setdiff(prefixes, names(namespaces))
 }
 
 write.nexml <- nexml_write
