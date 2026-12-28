@@ -15,12 +15,19 @@ chir_super_small <- add_trees(chiroptera_super_small)
 
 
 
+## the taxonomic database is downloaded on first use
+skip_if_no_taxonomy <- function() {
+  testthat::skip_if_not_installed("taxalight")
+  tryCatch(taxalight::get_ids("Homo sapiens", "ncbi"),
+           error = function(e) testthat::skip("taxonomic database not available"))
+}
+
 test_that("taxize_nexml correctly collects ncbi identifiers", {
   
   ## tests are too slow for CRAN
   skip_on_cran()
   
-  testthat::skip_if_not_installed("taxalight")
+  skip_if_no_taxonomy()
   suppressWarnings({
     birds <- taxize_nexml(birds, "NCBI")
     chir <- taxize_nexml(chir, "NCBI")
@@ -59,7 +66,7 @@ test_that("we can extract taxonomy data from the object", {
 test_that("taxize_nexml throws appropriate warnings", {
   
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("taxadb")
+  skip_if_no_taxonomy()
   
   
   chir1 <- drop.tip(chiroptera, tip = 1:910)
