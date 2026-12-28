@@ -18,8 +18,10 @@ chir_super_small <- add_trees(chiroptera_super_small)
 ## the taxonomic database is downloaded on first use
 skip_if_no_taxonomy <- function() {
   testthat::skip_if_not_installed("taxalight")
-  tryCatch(taxalight::get_ids("Homo sapiens", "ncbi"),
-           error = function(e) testthat::skip("taxonomic database not available"))
+  # a failed download can leave an empty database, which has no matches
+  id <- tryCatch(taxalight::get_ids("Homo sapiens", "ncbi"),
+                 error = function(e) NA)
+  if (is.na(id)) testthat::skip("taxonomic database not available")
 }
 
 test_that("taxize_nexml correctly collects ncbi identifiers", {
