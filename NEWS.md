@@ -33,6 +33,9 @@ v2.4.12
 * Discrete character data are now written with `states` before `char` elements,
   as the NeXML schema requires.
 
+* `taxize_nexml()` with `warnings = FALSE` no longer adds empty identifiers for
+  names without a match.
+
 ### Deprecated and defunct
 
 * `nexml_publish()` and `nexml_figshare()` are now defunct. They relied on the
@@ -47,7 +50,11 @@ v2.4.12
 * Prepare for the removal of internal S4 generic classes planned for R 4.7.0
   (#261, @jaganmn).
 * Fix the "Lost braces" NOTE in the `nexml_get()` documentation (#260, @luisDVA).
-* Taxonomy tests are skipped if the taxonomic database cannot be downloaded.
+* `taxize_nexml()` uses `taxadb` instead of `taxalight`, which provides more
+  recent data (2026) and does not need to build a local database first. The
+  `tpl` and `wd` authorities are no longer available. The `ott`, `fb` and `slb`
+  authorities have been added.
+* Taxonomy tests are skipped if the taxonomic data cannot be read.
 
 
 v2.4.11

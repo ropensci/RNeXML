@@ -30,8 +30,7 @@ Suggests:
     rmarkdown (>= 0.3.3),
     xslt,
     covr,
-    taxalight,
-    progress
+    taxadb (>= 0.3.0)
 Depends:
     R (>= 4.2.0),
     ape (>= 3.1),

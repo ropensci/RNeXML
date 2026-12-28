@@ -16,6 +16,7 @@ dplyr
 et
 figshare
 Figshare
+FishBase
 fs
 geiger
 href
@@ -56,6 +57,7 @@ resourceMeta
 ResourceMeta
 Revell
 ropensci
+SeaLifeBase
 simmap
 solaris
 SPARQL
