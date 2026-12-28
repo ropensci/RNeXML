@@ -385,10 +385,11 @@ setMethod("toNeXML",
           signature("format", "XMLInternalElementNode"),
           function(object, parent){
             parent <- callNextMethod()
-            if(!isEmpty(object@char))
-              addChildren(parent, kids = lcapply(object@char, as, "XMLInternalNode"))
+            # the schema requires states elements to precede char elements
             if(length(object@states) > 0)
               addChildren(parent, kids = lcapply(object@states, as, "XMLInternalNode"))
+            if(!isEmpty(object@char))
+              addChildren(parent, kids = lcapply(object@char, as, "XMLInternalNode"))
             parent
           })
 setAs("format", "XMLInternalNode",

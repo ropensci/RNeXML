@@ -150,17 +150,19 @@ add_states <- function(nexml, x, i = 1, J = 0){
     char <- nexml@characters[[i+J]]@format@char
     states_list <- lapply(1:nchars, function(j){
       lab <- char[[j]]@label
-      lvls <- levels(x[[i]][[lab]])
+      symbols <- state_symbols(x[[i]][[lab]])
       id <- nexml_id("ss")
       states <- 
       nexml.states(
           id = id,
           about = paste0("#", id),
           state = New("ListOfstate",
-          lapply(lvls, function(lvl){
-            nexml.state(
-                id=nexml_id("s"),
-                symbol = as.integer(as.factor(lvl)))
+          lapply(names(symbols), function(lvl){
+            state <- nexml.state(id = nexml_id("s"), symbol = symbols[[lvl]])
+            # keep the original value if the symbol does not convey it
+            if(lvl != as.character(symbols[[lvl]]))
+              state@label <- lvl
+            state
           }))
       )
     })
@@ -173,6 +175,20 @@ add_states <- function(nexml, x, i = 1, J = 0){
   nexml
 }      
 
+
+
+## Integer symbols for the states of a discrete character, named by the
+## original values. NeXML requires the symbols of standard states to be integers.
+## Values that are all integers are used as is. Otherwise, symbols number the
+## values in order (of the levels, if x is a factor).
+state_symbols <- function(x){
+  vals <- if(is.factor(x)) levels(x) else as.character(sort(unique(x)))
+  symbols <- suppressWarnings(as.integer(vals))
+  if(anyNA(symbols) || !identical(as.character(symbols), vals))
+    symbols <- seq_along(vals)
+  names(symbols) <- vals
+  symbols
+}
 
 
 ## Assumes that otu ids have already been added to the nexml 
@@ -193,6 +209,7 @@ add_rows <- function(nexml, x, i = 1, j = 0){
   reverse_otu_map <- reverse_map(otu_map) 
   reverse_char_map <- reverse_map(char_map) 
   reverse_state_map <- reverse_map(state_map) 
+  symbols <- if(!is.null(state_map)) lapply(X, state_symbols)
 
   mat <- 
     nexml.matrix(
@@ -210,7 +227,8 @@ add_rows <- function(nexml, x, i = 1, j = 0){
                     state <- X[taxon,char] # unmapped
                     char_id <- reverse_char_map[[char]]
                     if(!is.null(state_map))
-                      state <- reverse_state_map[[char_id]][state]
+                      state <- reverse_state_map[[char_id]][
+                        as.character(symbols[[char]][as.character(state)])]
                     nexml.cell(
                         char = char_id,
                         state = as.character(state))
@@ -276,6 +294,8 @@ split_by_class <- function(x){
       cts <- unname(which(col.classes=="numeric"))
       discrete <- unname(which(col.classes!="numeric"))
       x <- list(x[cts], x[discrete])
+      ## drop the discrete part if all columns are numeric
+      x <- x[lengths(x) > 0]
     } else
       x <- list(x)
 

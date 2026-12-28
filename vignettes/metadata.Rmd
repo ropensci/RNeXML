@@ -71,7 +71,7 @@ birds <- add_basic_meta(citation = citation("ape"), nexml = birds)
 
 ## Taxonomic identifiers
 
-RNeXML now uses `taxald` for fast look-up of taxonomic information.
+RNeXML now uses `taxadb` for fast look-up of taxonomic information.
 If a unique match is found, a metadata annotation is added to the taxon
 providing the unique URI to the taxonomic unit.
 

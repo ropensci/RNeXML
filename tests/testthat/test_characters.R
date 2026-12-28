@@ -117,3 +117,46 @@ test_that("we can serialize polymorphic states", {
 })
 
 
+
+test_that("discrete character values survive a round trip", {
+  taxa <- c("t1", "t2", "t3")
+  roundtrip <- function(x) {
+    tmp <- tempfile(fileext = ".xml")
+    on.exit(unlink(tmp))
+    nexml_write(characters = x, file = tmp)
+    expect_true_or_null(nexml_validate(tmp))
+    nexml_read(tmp)
+  }
+
+  # non-integer values are numbered, and labeled with the original value
+  x <- data.frame(a = factor(c("y", "x", "y"), levels = c("y", "x")),
+                  b = c("p", NA, "q"), row.names = taxa)
+  nex <- roundtrip(x)
+  y <- get_characters(nex)
+  expect_equal(y[taxa, "a"], c(1, 2, 1))
+  expect_equal(y[taxa, "b"], c(1, NA, 2))
+  states <- get_level(nex, "characters/format/states/state")
+  expect_setequal(states$label, c("y", "x", "p", "q"))
+
+  # integer values are kept, also if they do not start at 1
+  x <- data.frame(a = factor(c("0", "3", "0")), b = c("2", "2", "5"),
+                  row.names = taxa)
+  y <- get_characters(roundtrip(x))
+  expect_equal(y[taxa, "a"], c(0, 3, 0))
+  expect_equal(y[taxa, "b"], c(2, 2, 5))
+})
+
+test_that("character matrix with polymorphic states can be added (#239)", {
+  f <- system.file("examples", "ontotrace-result.xml", package = "RNeXML")
+  x <- get_characters(nexml_read(f))
+  y <- get_characters(add_characters(x))
+  expect_equal(is.na(y[rownames(x), colnames(x)]), is.na(x))
+  poly <- "anterior distal serration of pectoral fin spine"
+  expect_equal(match(x[[poly]], unique(x[[poly]])),
+               match(y[rownames(x), poly], unique(y[rownames(x), poly])))
+})
+
+test_that("data frame with only continuous characters can be added", {
+  x <- data.frame(a = c(1.5, 2), b = c(3, 4.5), row.names = c("t1", "t2"))
+  expect_equal(get_characters(add_characters(x)), x)
+})

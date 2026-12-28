@@ -5,9 +5,13 @@
 #' add appropriate semantic metadata to the nexml OTU unit 
 #' containing the corresponding identifier. 
 #' @param nexml a nexml object
-#' @param type the name of the identifier to use
+#' @param type the taxonomic authority to use. One of `ncbi`, `itis`, `col`,
+#'  `gbif`, `ott`, `fb` (FishBase), or `slb` (SeaLifeBase).
 #' @param warnings should we show warning messages if no match can be found?
-#' @param ... additional arguments to `[taxadb::get_ids()]`
+#' @param ... additional arguments to [taxadb::get_ids()], such as `version`
+#' @details Names are looked up with the `taxadb` package, which reads the data
+#'  over the internet by default. Use [taxadb::td_download()] to keep a local
+#'  copy, which is faster for repeated use and works offline.
 #' @export 
 #' @examples \dontrun{
 #' data(bird.orders)
@@ -16,17 +20,17 @@
 #' }
 # @importFrom taxize get_uid
 taxize_nexml <- function(nexml, 
-                         type = c("ncbi", "itis", "col", "tpl",
-                                  "gbif", "wd"), 
+                         type = c("ncbi", "itis", "col", "gbif",
+                                  "ott", "fb", "slb"),
                          warnings = TRUE,
                          ...){
   
   ## Soft dependency on taxadb
-  if (!requireNamespace("taxalight", quietly = TRUE)) {
-    stop("taxadb package required to convert look up taxonomic ids",
+  if (!requireNamespace("taxadb", quietly = TRUE)) {
+    stop("taxadb package required to look up taxonomic ids",
          call. = FALSE)
   }
-  get_ids <- getExportedValue("taxalight", "get_ids")
+  get_ids <- getExportedValue("taxadb", "get_ids")
   
   type <- tolower(type)
   type <- match.arg(type)
@@ -40,12 +44,13 @@ taxize_nexml <- function(nexml,
     
     for(i in 1:length(taxa_ids)){
       id <- taxa_ids[[i]]
-      if(is.na(id) & warnings)
-        warning(paste("ID for otu", 
-                      nexml@otus[[j]]@otu[[i]]@label, 
-                      "not found. Consider checking the spelling
-                      or alternate classification"))
-      else 
+      if(is.na(id)) {
+        if(warnings)
+          warning(paste("ID for otu",
+                        nexml@otus[[j]]@otu[[i]]@label,
+                        "not found. Consider checking the spelling",
+                        "or alternate classification"))
+      } else
         nexml@otus[[j]]@otu[[i]]@meta <- 
           c(nexml@otus[[j]]@otu[[i]]@meta, 
                        meta(href = taxa_ids[[i]],

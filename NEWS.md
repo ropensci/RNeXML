@@ -10,9 +10,51 @@ For more fine-grained list of changes or to report a bug, consult
 v2.4.12
 -------
 
+### New features
+
+* `get_characters()` gains a `preserveOrder` argument. When `TRUE`, columns are
+  in the order of the characters in the nexml object, rather than sorted
+  alphabetically. The default is unchanged (#242, #262, @M-Colley).
+
+### Bug fixes
+
+* `add_characters()` and `nexml_write()` now write the correct states for
+  factors. Previously every state was given the symbol `1`, so all values of
+  a factor became identical when the file was read back. Files written from
+  factors with earlier versions should be regenerated. Values that are integers
+  are kept as the symbols. Other values are numbered in order of the factor
+  levels, with the original value kept as the label of the state.
+* `add_characters()` and `nexml_write()` no longer fail for discrete characters
+  given as character vectors, such as those returned by `get_characters()` for
+  data with polymorphic states (#239). Polymorphic values are written as
+  separate, labeled states, not as polymorphic state sets.
+* `add_characters()` no longer fails for a data frame with several columns that
+  are all numeric.
+* Discrete character data are now written with `states` before `char` elements,
+  as the NeXML schema requires.
+
+* `taxize_nexml()` with `warnings = FALSE` no longer adds empty identifiers for
+  names without a match.
+
+### Deprecated and defunct
+
 * `nexml_publish()` and `nexml_figshare()` are now defunct. They relied on the
   `rfigshare` package, which has been archived on CRAN. `rfigshare` is no longer
-  a suggested dependency.
+  a suggested dependency (#178, #263).
+
+### Other changes
+
+* RNeXML now requires R >= 4.2.0. The `XML` package already requires R >= 4.0.0
+  (#259), and R 4.2.0 fixed the class name collision for which RNeXML used
+  `rlang::env_unlock()`. That workaround has been removed (#258).
+* Prepare for the removal of internal S4 generic classes planned for R 4.7.0
+  (#261, @jaganmn).
+* Fix the "Lost braces" NOTE in the `nexml_get()` documentation (#260, @luisDVA).
+* `taxize_nexml()` uses `taxadb` instead of `taxalight`, which provides more
+  recent data (2026) and does not need to build a local database first. The
+  `tpl` and `wd` authorities are no longer available. The `ott`, `fb` and `slb`
+  authorities have been added.
+* Taxonomy tests are skipped if the taxonomic data cannot be read.
 
 
 v2.4.11

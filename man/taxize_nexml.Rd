@@ -6,7 +6,7 @@
 \usage{
 taxize_nexml(
   nexml,
-  type = c("ncbi", "itis", "col", "tpl", "gbif", "wd"),
+  type = c("ncbi", "itis", "col", "gbif", "ott", "fb", "slb"),
   warnings = TRUE,
   ...
 )
@@ -14,16 +14,22 @@ taxize_nexml(
 \arguments{
 \item{nexml}{a nexml object}
 
-\item{type}{the name of the identifier to use}
+\item{type}{the taxonomic authority to use. One of \code{ncbi}, \code{itis}, \code{col},
+\code{gbif}, \code{ott}, \code{fb} (FishBase), or \code{slb} (SeaLifeBase).}
 
 \item{warnings}{should we show warning messages if no match can be found?}
 
-\item{...}{additional arguments to \verb{[taxadb::get_ids()]}}
+\item{...}{additional arguments to \code{\link[taxadb:get_ids]{taxadb::get_ids()}}, such as \code{version}}
 }
 \description{
 Check taxonomic names against the specified service and
 add appropriate semantic metadata to the nexml OTU unit
 containing the corresponding identifier.
+}
+\details{
+Names are looked up with the \code{taxadb} package, which reads the data
+over the internet by default. Use \code{\link[taxadb:td_download]{taxadb::td_download()}} to keep a local
+copy, which is faster for repeated use and works offline.
 }
 \examples{
 \dontrun{

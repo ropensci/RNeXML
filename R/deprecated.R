@@ -131,6 +131,8 @@ map_state_to_symbol <- function(format){
 }
 ## Subroutine of the map_state_to_symbol function above  
 map_states_to_symbols <- function(states){
+  if(length(states@state) == 0) # e.g. a character with only missing values
+    return(character(0))
   map <- sapply(states@state,
                 function(state){
                   if(length(state@symbol) > 0)

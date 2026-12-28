@@ -15,11 +15,12 @@ chir_super_small <- add_trees(chiroptera_super_small)
 
 
 
-## the taxonomic database is downloaded on first use
+## taxadb reads the data over the internet
 skip_if_no_taxonomy <- function() {
-  testthat::skip_if_not_installed("taxalight")
-  tryCatch(taxalight::get_ids("Homo sapiens", "ncbi"),
-           error = function(e) testthat::skip("taxonomic database not available"))
+  testthat::skip_if_not_installed("taxadb", "0.3.0")
+  id <- tryCatch(taxadb::get_ids("Homo sapiens", "ncbi"),
+                 error = function(e) NA)
+  if (is.na(id)) testthat::skip("taxonomic data not available")
 }
 
 test_that("taxize_nexml correctly collects ncbi identifiers", {
@@ -63,15 +64,11 @@ test_that("we can extract taxonomy data from the object", {
 ### TODO: how to deal with missing meta slot elements???
 
 
-test_that("taxize_nexml throws appropriate warnings", {
+test_that("taxize_nexml returns a nexml object", {
   
   testthat::skip_on_cran()
   skip_if_no_taxonomy()
   
-  
-  chir1 <- drop.tip(chiroptera, tip = 1:910)
-  chir1 <- add_trees(chir1)
-  expect_warning(taxize_nexml(chir1, "NCBI"))
   
   chiroptera_super_small <- drop.tip(chiroptera, tip = 1:912)
   chir_super_small <- add_trees(chiroptera_super_small)
@@ -80,4 +77,16 @@ test_that("taxize_nexml throws appropriate warnings", {
   # was not thrown, but not() is no longer exported from testthat
   # so instead testing that the object returned is of 
   # class nexml
+})
+
+test_that("taxize_nexml adds the identifiers of matched names only", {
+  skip_on_cran()
+  skip_if_no_taxonomy()
+
+  tree <- ape::read.tree(text = "((Homo_sapiens,Gallus_gallus),Not_a_name);")
+  nex <- add_trees(tree)
+  expect_warning(taxize_nexml(nex, "NCBI"), "Not_a_name")
+  expect_silent(nex <- suppressMessages(taxize_nexml(nex, "NCBI", warnings = FALSE)))
+  m <- get_metadata(nex, "otus/otu")
+  expect_setequal(m$href, c("NCBI:9606", "NCBI:9031"))
 })
