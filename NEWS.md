@@ -7,6 +7,14 @@ For more fine-grained list of changes or to report a bug, consult
 * [The commit log](https://github.com/ropensci/RNeXML/commits/master)
 
 
+v2.4.12
+-------
+
+* `nexml_publish()` and `nexml_figshare()` are now defunct. They relied on the
+  `rfigshare` package, which has been archived on CRAN. `rfigshare` is no longer
+  a suggested dependency.
+
+
 v2.4.11
 -------
 
