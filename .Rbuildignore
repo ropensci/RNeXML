@@ -28,3 +28,4 @@ pkgdown
 ^\.github$
 ^geospiza.xml$
 ^CRAN-SUBMISSION$
+^DISCLOSURE\.md$
