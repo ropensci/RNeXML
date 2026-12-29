@@ -9,7 +9,8 @@
 #' @param characters additional characters
 #' @param meta A meta element or list of meta elements, see \code{\link{add_meta}}
 #' @param ... additional arguments to add__basic_meta, such as the title.  See \code{\link{add_basic_meta}}.   
-#' @return Writes out a nexml file
+#' @return Writes out a nexml file. There is a warning if metadata uses a
+#' namespace prefix that is not defined, see \code{\link{add_namespaces}}.
 #' @import ape
 #' @import XML 
 #' @import methods
@@ -42,7 +43,32 @@ nexml_write <- function(x = nexml(),
   nexml <- do.call(add_basic_meta, argList)
   
   out <- as(nexml, "XMLInternalNode")
+  undeclared <- undeclared_prefixes(nexml, get_namespaces(nexml))
+  if (length(undeclared) > 0)
+    warning("metadata uses prefixes without a namespace: ",
+            paste(undeclared, collapse = ", "),
+            ". Use add_namespaces() to define them.", call. = FALSE)
   saveXML(out, file = file)
+}
+
+## Prefixes used in the `property` and `rel` attributes of meta elements that
+## are not among the given namespaces. Absolute URIs are not prefixed names.
+undeclared_prefixes <- function(nexml, namespaces) {
+  terms <- grep("^(urn:|[^:]+://)", unique(meta_terms(nexml)), value = TRUE, invert = TRUE)
+  prefixes <- sub(":.*$", "", grep(":", terms, value = TRUE, fixed = TRUE))
+  sort(setdiff(prefixes, names(namespaces)))
+}
+
+## The `property` and `rel` values of all meta elements within an object. This
+## walks the S4 objects, because running XPath on a node that has no document
+## of its own can crash R.
+meta_terms <- function(x) {
+  if (!isS4(x) && !is.list(x)) return(character())
+  slots <- attributes(x)
+  own <- if (is(x, "meta")) c(slots$property, slots$rel)
+  children <- c(slots[setdiff(names(slots), c("class", "names"))],
+                if (is.list(x)) unclass(x))
+  c(own, unlist(lapply(children, meta_terms), use.names = FALSE))
 }
 
 write.nexml <- nexml_write

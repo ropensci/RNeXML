@@ -15,6 +15,8 @@ v2.4.12
 * `get_characters()` gains a `preserveOrder` argument. When `TRUE`, columns are
   in the order of the characters in the nexml object, rather than sorted
   alphabetically. The default is unchanged (#242, #262, @M-Colley).
+* `nexml_write()` warns if metadata uses a namespace prefix that is not defined
+  (#75).
 
 ### Bug fixes
 
@@ -32,7 +34,6 @@ v2.4.12
   are all numeric.
 * Discrete character data are now written with `states` before `char` elements,
   as the NeXML schema requires.
-
 * `taxize_nexml()` with `warnings = FALSE` no longer adds empty identifiers for
   names without a match.
 
