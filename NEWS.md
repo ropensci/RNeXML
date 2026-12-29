@@ -34,6 +34,8 @@ v2.4.12
   are all numeric.
 * Discrete character data are now written with `states` before `char` elements,
   as the NeXML schema requires.
+* Polymorphic state sets are now written with each member state once, rather than
+  twice, and before uncertain state sets, as the NeXML schema requires.
 * `taxize_nexml()` with `warnings = FALSE` no longer adds empty identifiers for
   names without a match.
 

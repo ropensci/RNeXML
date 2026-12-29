@@ -160,3 +160,25 @@ test_that("data frame with only continuous characters can be added", {
   x <- data.frame(a = c(1.5, 2), b = c(3, 4.5), row.names = c("t1", "t2"))
   expect_equal(get_characters(add_characters(x)), x)
 })
+
+test_that("state sets are written with each member once and in schema order", {
+  f <- system.file("examples", "characters.xml", package = "RNeXML")
+  nex <- read.nexml(f)
+  out <- tempfile(fileext = ".xml")
+  on.exit(unlink(out))
+  nexml_write(nex, file = out)
+  nex2 <- read.nexml(out)
+  for (set in c("polymorphic_state_set", "uncertain_state_set")) {
+    level <- paste0("characters/format/states/", set, "/member")
+    before <- get_level(nex, level)
+    after <- get_level(nex2, level)
+    expect_gt(nrow(before), 0)
+    expect_equal(after$state, before$state)
+    expect_equal(after[[set]], before[[set]])
+  }
+  # polymorphic state sets precede uncertain state sets
+  states <- nex@characters[[2]]@format@states[[1]]
+  kids <- names(XML::xmlChildren(as(states, "XMLInternalNode")))
+  expect_equal(unique(kids),
+               c("state", "polymorphic_state_set", "uncertain_state_set"))
+})
