@@ -37,6 +37,12 @@ v2.4.12
 * `taxize_nexml()` with `warnings = FALSE` no longer adds empty identifiers for
   names without a match.
 
+### Documentation
+
+* The simmap vignette no longer repeats the `simmap:char` property in its example
+  annotation, and the definitions of the `simmap` terms in `inst/simmap.md` are
+  clarified (#108).
+
 ### Deprecated and defunct
 
 * `nexml_publish()` and `nexml_figshare()` are now defunct. They relied on the

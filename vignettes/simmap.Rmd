@@ -62,7 +62,9 @@ need to indicate:
 
 - That our annotation contains a stochastic character mapping reconstruction
 - Since many reconstructions are possible for a single edge, we give each reconstruction an id
-- We indicate for which character trait we are defining the reconstruction 
+- We indicate for which character trait we are defining the reconstruction.
+  This is stated once for each reconstruction, and is needed because NeXML allows
+  several characters to share the same set of states
 - We then indicate which states the character assumes on that edge. 
   For each state realized on the edge, that involves stating: 
     + the state assignment
@@ -85,8 +87,7 @@ Thus the annotation for an edge that switches from state `s2` to state
             meta("simmap:order", 1),
             meta("simmap:length", "0.2030"),
             meta("simmap:state", "s2"))),
-          
-          meta("simmap:char", "cr1"),
+
           meta("simmap:stateChange", children = c(
             meta("simmap:order", 2),
             meta("simmap:length", "0.0022"),
