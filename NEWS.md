@@ -7,6 +7,15 @@ For more fine-grained list of changes or to report a bug, consult
 * [The commit log](https://github.com/ropensci/RNeXML/commits/master)
 
 
+Development version
+-------------------
+
+### New features
+
+* New function `get_state_members()` returns the member states of polymorphic
+  and uncertain states (#187).
+
+
 v2.4.12
 -------
 
