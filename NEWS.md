@@ -7,20 +7,13 @@ For more fine-grained list of changes or to report a bug, consult
 * [The commit log](https://github.com/ropensci/RNeXML/commits/master)
 
 
-Development version
--------------------
-
-### New features
-
-* New function `get_state_members()` returns the member states of polymorphic
-  and uncertain states (#187).
-
-
 v2.4.12
 -------
 
 ### New features
 
+* New function `get_state_members()` returns the member states of polymorphic
+  and uncertain states (#187).
 * `get_characters()` gains a `preserveOrder` argument. When `TRUE`, columns are
   in the order of the characters in the nexml object, rather than sorted
   alphabetically. The default is unchanged (#242, #262, @M-Colley).
