@@ -11,6 +11,10 @@ test_that("we can read nexml from a file path", {
 })
 
 test_that("we can read nexml from a url", {
+  skip_on_cran()
+  resp <- tryCatch(httr::GET(url), error = function(e) NULL)
+  skip_if(is.null(resp) || httr::http_error(resp), "GitHub is not available")
+
   nex <- read.nexml(url)
   
   expect_is(nex, "nexml")
