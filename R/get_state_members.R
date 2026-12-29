@@ -22,10 +22,6 @@
 #'  state set. Such members are returned as they are, and not expanded. Their
 #'  own members are given in the rows with the respective value of `state`.
 #'
-#'  Symbols of molecular states (such as `"A"` for DNA) are currently not
-#'  retained when a NeXML file is read, so `member_symbol` is `NA` for these.
-#'  Use the id in `member` instead.
-#'
 #'  States are defined independently of characters, and several characters can
 #'  use the same states. To find the characters, join by the ids of the states
 #'  block, see examples.

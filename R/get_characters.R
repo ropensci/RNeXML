@@ -144,7 +144,9 @@ get_characters <- function(nex,
   cellclass <- function(x){
     x %>%
     stringr::str_replace(".*ContinuousCells", "numeric") %>%
-    stringr::str_replace(".*StandardCells", "integer")
+    stringr::str_replace(".*(Standard|Restriction)Cells", "integer") %>%
+    # DNA, RNA and protein states have letters as symbols
+    stringr::str_replace(".*Cells", "character")
   }
   
   type <-
@@ -206,7 +208,10 @@ optional_labels <- function(df, id_col = "id"){
 na_symbol_to_state <- function(df){
   if(is.null(df$symbol))
     df$symbol <- NA
-  df$symbol[is.na(df$symbol)] <- suppressWarnings(as.numeric(df$state[is.na(df$symbol)]))
+  missing <- is.na(df$symbol)
+  # keep the text of numbers, as converting them could lose precision
+  is_number <- !is.na(suppressWarnings(as.numeric(df$state[missing])))
+  df$symbol[missing] <- ifelse(is_number, df$state[missing], NA)
   df
   }
 
