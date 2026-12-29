@@ -140,9 +140,10 @@ setMethod("toNeXML",
             suppressWarnings({ # avoid arcane XML warning message
             parent <- callNextMethod()
             addChildren(parent, kids = lcapply(object@state, as, "XMLInternalNode"))
-            addChildren(parent, kids = lcapply(object@uncertain_state_set,
-                                              as, "XMLInternalNode"))
+            # the schema requires polymorphic before uncertain state sets
             addChildren(parent, kids = lcapply(object@polymorphic_state_set,
+                                              as, "XMLInternalNode"))
+            addChildren(parent, kids = lcapply(object@uncertain_state_set,
                                               as, "XMLInternalNode"))
             })
             parent
@@ -260,9 +261,8 @@ setMethod("fromNeXML",
 setMethod("toNeXML", 
           signature("polymorphic_state_set", "XMLInternalElementNode"),
           function(object, parent){
-            parent <- callNextMethod()
-            addChildren(parent, kids = lcapply(object@member, as, "XMLInternalNode"))
-            parent
+            # members are already written by the uncertain_state_set method
+            callNextMethod()
           })
 setAs("polymorphic_state_set", "XMLInternalNode",
       function(from) toNeXML(from, newXMLNode("polymorphic_state_set")))
