@@ -38,6 +38,14 @@ v2.4.12
   as the NeXML schema requires.
 * Polymorphic state sets are now written with each member state once, rather than
   twice, and before uncertain state sets, as the NeXML schema requires.
+* Symbols of DNA, RNA and protein states are no longer lost when a file is read,
+  and written back as `NA` (#270). To allow for letters, the symbols of all states
+  are now stored as character. The `symbol` column returned by
+  `get_level(nex, "characters/format/states/state")` is therefore of type character
+  rather than integer. `get_characters()` still returns integers for standard
+  characters.
+* `get_characters()` no longer rounds the last digits of continuous values for files
+  that also contain polymorphic or uncertain states.
 * `taxize_nexml()` with `warnings = FALSE` no longer adds empty identifiers for
   names without a match.
 

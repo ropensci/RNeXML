@@ -159,15 +159,16 @@ setAs("XMLInternalElementNode", "states",
 
 
 ####################################################### 
-## technically symbol is positive integer http://nexml.org/doc/schema-1/characters/standard/#StandardToken
+## The symbol is an integer for standard states, and a letter for molecular states:
+## http://nexml.org/doc/schema-1/characters/standard/#StandardToken
 setClass("state",
-         slots = c(symbol = "integer"), 
+         slots = c(symbol = "character"), 
          contains = "IDTagged")
 setMethod("fromNeXML", 
           signature("state", "XMLInternalElementNode"),
           function(obj, from){
             obj <- callNextMethod()
-            obj@symbol <- as.integer(xmlAttrs(from)["symbol"])
+            obj@symbol <- unname(xmlAttrs(from)["symbol"])
             obj
           })
 setMethod("toNeXML", 

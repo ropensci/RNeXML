@@ -30,6 +30,7 @@ test_that("polymorphic and uncertain states are distinguished", {
   dna <- res[res$state == "SymK", ]
   expect_equal(dna$symbol, rep("K", 2))
   expect_equal(dna$member, c("NucG", "NucT"))
+  expect_equal(dna$member_symbol, c("G", "T"))
 })
 
 test_that("nested and repeated members are handled", {

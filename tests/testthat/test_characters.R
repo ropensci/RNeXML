@@ -182,3 +182,50 @@ test_that("state sets are written with each member once and in schema order", {
   expect_equal(unique(kids),
                c("state", "polymorphic_state_set", "uncertain_state_set"))
 })
+
+test_that("symbols of molecular states are retained (#270)", {
+  f <- system.file("examples", "characters.xml", package = "RNeXML")
+  nex <- read.nexml(f)
+  level <- "characters/format/states/state"
+  states <- get_level(nex, level)
+  expect_equal(states$symbol[match(paste0("Nuc", c("A", "C", "G", "T")),
+                                   states$state)],
+               c("A", "C", "G", "T"))
+  expect_false(anyNA(states$symbol))
+
+  out <- tempfile(fileext = ".xml")
+  on.exit(unlink(out))
+  nexml_write(nex, file = out)
+  expect_equal(get_level(read.nexml(out), level)$symbol, states$symbol)
+  expect_true(nexml_validate(out, schema = system.file("xsd/nexml.xsd", package = "RNeXML")))
+})
+
+test_that("state symbols can be given as integers", {
+  expect_identical(nexml.state(symbol = 1L)@symbol, "1")
+  expect_identical(nexml.state(symbol = "A")@symbol, "A")
+  expect_length(nexml.state()@symbol, 0)
+})
+
+test_that("get_characters returns letters for DNA given as cells", {
+  txt <- '<nex:nexml version="0.9" xmlns:nex="http://www.nexml.org/2009"
+    xmlns="http://www.nexml.org/2009"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <otus id="os"><otu id="o1" label="t1"/><otu id="o2" label="t2"/></otus>
+  <characters id="c" otus="os" xsi:type="nex:DnaCells">
+   <format><states id="ss"><state id="sA" symbol="A"/><state id="sG" symbol="G"/>
+    </states><char id="ch" label="site" states="ss"/></format>
+   <matrix><row id="r1" otu="o1"><cell char="ch" state="sG"/></row>
+    <row id="r2" otu="o2"><cell char="ch" state="sA"/></row></matrix>
+  </characters></nex:nexml>'
+  nex <- read.nexml(XML::xmlParse(txt, asText = TRUE))
+  chars <- get_characters(nex)
+  expect_identical(chars$site, c("G", "A"))
+  expect_equal(rownames(chars), c("t1", "t2"))
+})
+
+test_that("continuous values are not rounded if there are polymorphic states", {
+  f <- system.file("examples", "characters.xml", package = "RNeXML")
+  chars <- get_characters(read.nexml(f))
+  expect_identical(chars["Gorilla gorilla", "ContinuousCharacter1"],
+                   2.7436692306788086)
+})

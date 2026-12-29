@@ -64,7 +64,12 @@ nexml.format <- function(...) New("format", ...)
 
 #' @rdname constructors
 #' @export
-nexml.state <- function(...) New("state", ...)
+nexml.state <- function(...) {
+  args <- list(...)
+  # symbols of standard states are integers, but are stored as character
+  if (is.numeric(args$symbol)) args$symbol <- as.character(args$symbol)
+  do.call(New, c("state", args))
+}
 
 #' @rdname constructors
 #' @export

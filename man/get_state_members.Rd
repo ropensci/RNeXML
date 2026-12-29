@@ -36,10 +36,6 @@ NeXML allows an uncertain state set to be a member of a polymorphic
 state set. Such members are returned as they are, and not expanded. Their
 own members are given in the rows with the respective value of \code{state}.
 
-Symbols of molecular states (such as \code{"A"} for DNA) are currently not
-retained when a NeXML file is read, so \code{member_symbol} is \code{NA} for these.
-Use the id in \code{member} instead.
-
 States are defined independently of characters, and several characters can
 use the same states. To find the characters, join by the ids of the states
 block, see examples.
