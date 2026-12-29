@@ -38,7 +38,7 @@ RNeXML has been published in the following article:
 > Boettiger C, Chamberlain S, Vos R and Lapp H (2016). “RNeXML: A Package for
 > Reading and Writing Richly Annotated Phylogenetic, Character, and Trait Data
 > in R.” _Methods in Ecology and Evolution_, **7**, pp. 352-357.
-> doi:10.1111/2041-210X.12469
+> <https://doi.org/10.1111/2041-210X.12469>
 
 Although the published version of the article is pay-walled, the source of the manuscript, and a much better rendered PDF, are included in this package (in the `manuscripts` folder). You can also find it [freely available on arXiv](https://arxiv.org/abs/1506.02722).
 
@@ -53,7 +53,7 @@ Installation
 The latest stable release of RNeXML is on CRAN, and can be installed with the usual `install.packages("RNeXML")` command.  Some of the more specialized functionality described in the Vignettes (such as RDF manipulation) requires additional packages which can be installed using:
 
 ```{r eval=FALSE}
-install.packages("RNeXML", deps = TRUE)
+install.packages("RNeXML", dependencies = TRUE)
 ```
 
 The development version can be installed using:
@@ -65,6 +65,31 @@ remotes::install_github("ropensci/RNeXML")
 
 Getting Started
 ----------------
+
+Read a NeXML file, here one of the examples included in the package, and extract its trees and character data:
+
+```{r example, message=FALSE}
+library(RNeXML)
+
+f <- system.file("examples", "comp_analysis.xml", package = "RNeXML")
+nex <- nexml_read(f)
+
+get_trees(nex)
+head(get_characters(nex))
+```
+
+Write a tree and character data from R to a NeXML file, with a title:
+
+```{r write-example}
+nexml_write(trees = get_trees(nex), 
+            characters = get_characters(nex),
+            title = "My phylogeny",
+            file = "example.xml")
+```
+
+```{r cleanup, include=FALSE}
+unlink("example.xml")
+```
 
 See the vignettes below for both a general quick start and an overview of more specialized features.
 
