@@ -66,6 +66,7 @@ Collate:
     'get_metadata.R'
     'get_namespaces.R'
     'get_rdf.R'
+    'get_state_members.R'
     'get_taxa.R'
     'get_taxa_meta.R'
     'get_trees.R'
