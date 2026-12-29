@@ -43,7 +43,7 @@ nexml_write <- function(x = nexml(),
   nexml <- do.call(add_basic_meta, argList)
   
   out <- as(nexml, "XMLInternalNode")
-  undeclared <- undeclared_prefixes(out, get_namespaces(nexml))
+  undeclared <- undeclared_prefixes(nexml, get_namespaces(nexml))
   if (length(undeclared) > 0)
     warning("metadata uses prefixes without a namespace: ",
             paste(undeclared, collapse = ", "),
@@ -53,12 +53,22 @@ nexml_write <- function(x = nexml(),
 
 ## Prefixes used in the `property` and `rel` attributes of meta elements that
 ## are not among the given namespaces. Absolute URIs are not prefixed names.
-undeclared_prefixes <- function(node, namespaces) {
-  terms <- unlist(xpathApply(node, "//*[local-name() = 'meta']", function(m)
-    c(xmlGetAttr(m, "property"), xmlGetAttr(m, "rel"))))
-  terms <- grep("^(urn:|[^:]+://)", unique(terms), value = TRUE, invert = TRUE)
+undeclared_prefixes <- function(nexml, namespaces) {
+  terms <- grep("^(urn:|[^:]+://)", unique(meta_terms(nexml)), value = TRUE, invert = TRUE)
   prefixes <- sub(":.*$", "", grep(":", terms, value = TRUE, fixed = TRUE))
-  setdiff(prefixes, names(namespaces))
+  sort(setdiff(prefixes, names(namespaces)))
+}
+
+## The `property` and `rel` values of all meta elements within an object. This
+## walks the S4 objects, because running XPath on a node that has no document
+## of its own can crash R.
+meta_terms <- function(x) {
+  if (!isS4(x) && !is.list(x)) return(character())
+  slots <- attributes(x)
+  own <- if (is(x, "meta")) c(slots$property, slots$rel)
+  children <- c(slots[setdiff(names(slots), c("class", "names"))],
+                if (is.list(x)) unclass(x))
+  c(own, unlist(lapply(children, meta_terms), use.names = FALSE))
 }
 
 write.nexml <- nexml_write

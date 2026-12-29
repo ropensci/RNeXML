@@ -102,7 +102,7 @@ test_that("writing metadata with an undeclared prefix gives a warning", {
   nex <- add_trees(ape::read.tree(text = "(a,b);"), nex)
   nex <- add_meta(meta("baz:qux", "y"), nex, level = "trees")
   f <- tempfile(fileext = ".xml")
-  expect_warning(nexml_write(nex, f), "namespace: foo, baz")
+  expect_warning(nexml_write(nex, f), "namespace: baz, foo")
   expect_true(file.exists(f))
 
   nex <- add_namespaces(c(foo = "http://example.com/foo#", baz = "http://example.com/baz#"), nex)
