@@ -17,3 +17,17 @@ Definitions of the `simmap` namespace, as defined for the use in `RNeXML`. The p
 `simmap:order`              | The chronological order (from the root) in which the state is assigned to the edge.  An edge that does not change states still has `simmap:order` 1.   This is a property of a `simmap:stateChange`.  
 `simmap:length`             | The duration for which the edge occupies the assigned state, in the same units as the `nex:length` attribute defined on the `nex:edge` being annotated. This is a property of a `simmap:stateChange`.  
  `simmap:state`             | The id of a `nex:state` of the `nex:char` identified by the `simmap:char` property of the `simmap:reconstruction`. This is a property of a `simmap:stateChange`.  
+
+
+### Notes
+
+- Each `simmap:reconstruction` has exactly one `simmap:char`, which applies to all of
+  its `simmap:stateChange` elements. A reconstruction describes the history of a single
+  character, so reconstructions of different characters on the same edge are given as
+  separate `simmap:reconstruction` elements.
+- `simmap:char` is required because NeXML allows several characters to refer to the same
+  `nex:states` block. The id of a state therefore does not always identify the character.
+- Despite its name, a `simmap:stateChange` describes an interval during which the edge
+  occupies a single state, and not the transition between two states. This is why it has a
+  length and one state. The transitions are implied by consecutive values of
+  `simmap:order`. The name is kept for compatibility with existing files.
